@@ -3809,6 +3809,22 @@ entries:
     version: 0.1.0
   local-path-provisioner:
   - apiVersion: v1
+    appVersion: v0.0.38
+    created: "2026-12-03T11:37:34.539540796Z"
+    description: Use HostPath for persistent local storage with Kubernetes
+    digest: b36f98cd91f0c085ac2fd6ab09c3f25409413a4700d8df4c41f9e7e38b66b55b
+    home: https://github.com/rancher/local-path-provisioner
+    keywords:
+    - storage
+    - hostpath
+    kubeVersion: '>=1.12.0-r0'
+    name: local-path-provisioner
+    sources:
+    - https://github.com/rancher/local-path-provisioner.git
+    urls:
+    - https://github.com/containeroo/helm-charts/releases/download/local-path-provisioner-0.0.39/local-path-provisioner-0.0.39.tgz
+    version: 0.0.39
+  - apiVersion: v1
     appVersion: v0.0.37
     created: "2026-08-05T07:14:36.029439465Z"
     description: Use HostPath for persistent local storage with Kubernetes
@@ -4352,4 +4368,4 @@ entries:
     urls:
     - https://github.com/containeroo/helm-charts/releases/download/terrascaler-0.0.1/terrascaler-0.0.1.tgz
     version: 0.0.1
-generated: "2026-11-26T05:38:16.36544703Z"
+generated: "2026-12-03T11:37:34.539786063Z"
