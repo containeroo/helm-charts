@@ -2,8 +2,8 @@ apiVersion: v2
 name: cloudflare-operator
 description: Helm chart for Cloudflare Operator
 type: application
-version: 1.10.9
-appVersion: "v1.10.8"
+version: 1.10.10
+appVersion: "v1.10.9"
 keywords:
   - cloudflare
   - operator
