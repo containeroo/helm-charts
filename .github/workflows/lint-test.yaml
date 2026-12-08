@@ -2,29 +2,49 @@ name: Lint and Test Charts
 
 on: pull_request
 
+permissions:
+  contents: read
+
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+    env:
+      TARGET_BRANCH: ${{ github.base_ref }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Fetch history
-        run: git fetch --prune --unshallow
-
-      - name: Run chart-testing (lint)
-        id: lint
-        uses: helm/chart-testing-action@720270857a28afd41e2426521a7801db09e9b510 # v2.9.0
         with:
-          command: lint
-          config: ct.yaml
+          fetch-depth: 0
+
+      - name: Set up chart-testing
+        uses: helm/chart-testing-action@720270857a28afd41e2426521a7801db09e9b510 # v2.9.0
+
+      - name: Find changed charts
+        id: charts
+        run: |
+          changed=$(ct list-changed --target-branch "$TARGET_BRANCH")
+          if [[ -n "$changed" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -Fxq charts/cloudflare-operator <<< "$changed"; then
+            echo "cloudflare=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint changed charts
+        if: steps.charts.outputs.changed == 'true'
+        run: ct lint --target-branch "$TARGET_BRANCH"
 
       - name: Create kind cluster
+        if: steps.charts.outputs.changed == 'true'
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
-        if: steps.lint.outputs.changed == 'true'
 
-      - name: Run chart-testing (install)
-        uses: helm/chart-testing-action@720270857a28afd41e2426521a7801db09e9b510 # v2.9.0
-        with:
-          command: install
-          config: ct.yaml
+      - name: Install matching Cloudflare Operator CRDs
+        if: steps.charts.outputs.cloudflare == 'true'
+        run: |
+          version=$(yq -r '.appVersion' charts/cloudflare-operator/Chart.yaml)
+          kubectl apply --server-side -f "https://github.com/containeroo/cloudflare-operator/releases/download/${version}/crds.yaml"
+          kubectl wait --for=condition=Established --timeout=60s crd/{accounts,dnsrecords,ips,zones}.cloudflare-operator.io
+
+      - name: Install changed charts
+        if: steps.charts.outputs.changed == 'true'
+        run: ct install --target-branch "$TARGET_BRANCH"

@@ -66,16 +66,19 @@ clusterRole:
 
 podAnnotations: {}
 
-podSecurityContext: {}
-  # fsGroup: 2000
+# Leave unset for clusters without pod user namespaces. Set false for
+# OpenShift restricted-v3 on nodes supporting pod user namespaces.
+hostUsers: null
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
 
-securityContext: {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
 
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
@@ -91,6 +94,10 @@ resources:
 
 # Enable metrics monitoring of the operator
 metrics:
+  # Use authenticated HTTPS. HTTP remains the default for existing scrapers.
+  secure: false
+  # Optional TLS Secret in the release namespace, containing tls.crt and tls.key.
+  certSecretName: ""
   # Specifies wether to create a PodMonitor for the operator
   podMonitor:
     enabled: false
@@ -100,6 +107,13 @@ metrics:
     additionalLabels: {}
     # Specifies the scrape interval for the PodMonitor
     scrapeInterval: 60s
+    # For secure scrapes, set serverName matching the serving certificate
+    # and ca.configMap or ca.secret for a private CA. References are local
+    # to the PodMonitor namespace.
+    tlsConfig: {}
+    # Optional SafeAuthorization referencing a Secret in the PodMonitor namespace.
+    # When omitted, the chart creates a token for a dedicated metrics-only account.
+    authorization: {}
   # Specifies wether to create a PrometheusRule for the operator
   prometheusRule:
     enabled: false

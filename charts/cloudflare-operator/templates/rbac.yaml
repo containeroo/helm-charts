@@ -17,9 +17,17 @@ rules:
   - cloudflare-operator.io
   resources:
   - accounts
-  - dnsrecords
   - ips
   - zones
+  verbs:
+  - get
+  - list
+  - patch
+  - watch
+- apiGroups:
+  - cloudflare-operator.io
+  resources:
+  - dnsrecords
   verbs:
   - create
   - delete
@@ -81,6 +89,14 @@ rules:
   - tlsroutes/finalizers
   verbs:
   - update
+{{- end }}
+{{- if eq (include "cloudflare-operator.secureMetrics" .) "true" }}
+- apiGroups: ["authentication.k8s.io"]
+  resources: ["tokenreviews"]
+  verbs: ["create"]
+- apiGroups: ["authorization.k8s.io"]
+  resources: ["subjectaccessreviews"]
+  verbs: ["create"]
 {{- end }}
 {{ if .Values.clusterRole.extraRules }}
   {{- toYaml .Values.clusterRole.extraRules }}

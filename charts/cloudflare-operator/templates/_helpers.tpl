@@ -72,3 +72,20 @@ Create the name of the cluster role to use.
 {{- end -}}
 {{- end -}}
 
+
+{{/* Honor existing installations that configured metrics through args. */}}
+{{- define "cloudflare-operator.secureMetrics" -}}
+{{- $secure := .Values.metrics.secure -}}
+{{- range .Values.args -}}
+{{- if regexMatch "^-{1,2}metrics-secure(=(true|1|t|TRUE|True|T))?$" . -}}
+{{- $secure = true -}}
+{{- else if regexMatch "^-{1,2}metrics-secure=(false|0|f|FALSE|False|F)$" . -}}
+{{- $secure = false -}}
+{{- end -}}
+{{- end -}}
+{{- $secure -}}
+{{- end }}
+
+{{- define "cloudflare-operator.metricsReaderName" -}}
+{{- printf "%s-metrics-reader" (include "cloudflare-operator.fullname" . | trunc 48 | trimSuffix "-") -}}
+{{- end }}

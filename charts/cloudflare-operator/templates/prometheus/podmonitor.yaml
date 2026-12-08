@@ -13,6 +13,24 @@ spec:
   podMetricsEndpoints:
     - port: metrics
       interval: {{ .Values.metrics.podMonitor.scrapeInterval }}
+      {{- if eq (include "cloudflare-operator.secureMetrics" .) "true" }}
+      {{- if not (and .Values.metrics.certSecretName .Values.metrics.podMonitor.tlsConfig.serverName) }}
+      {{- fail "secure PodMonitor requires metrics.certSecretName and metrics.podMonitor.tlsConfig.serverName matching the certificate" }}
+      {{- end }}
+      scheme: https
+      tlsConfig:
+        {{- toYaml .Values.metrics.podMonitor.tlsConfig | nindent 8 }}
+      authorization:
+        {{- with .Values.metrics.podMonitor.authorization }}
+        {{- toYaml . | nindent 8 }}
+        {{- else }}
+        credentials:
+          name: {{ include "cloudflare-operator.metricsReaderName" . }}
+          key: token
+        {{- end }}
+      {{- else }}
+      scheme: http
+      {{- end }}
   selector:
     matchLabels:
       {{- include "cloudflare-operator.selectorLabels" . | nindent 6 }}

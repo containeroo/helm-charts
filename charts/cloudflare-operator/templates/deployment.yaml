@@ -7,6 +7,11 @@ metadata:
     {{- include "cloudflare-operator.labels" . | nindent 4 }}
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       {{- include "cloudflare-operator.selectorLabels" . | nindent 6 }}
@@ -19,6 +24,9 @@ spec:
       labels:
         {{- include "cloudflare-operator.selectorLabels" . | nindent 8 }}
     spec:
+      {{- if ne .Values.hostUsers nil }}
+      hostUsers: {{ .Values.hostUsers }}
+      {{- end }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -32,14 +40,25 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          {{- if or .Values.args .Values.gatewayAPI.enabled }}
           args:
+            - "--leader-elect"
+            {{- if .Values.metrics.secure }}
+            - "--metrics-secure=true"
+            {{- end }}
+            {{- if .Values.metrics.certSecretName }}
+            - "--metrics-cert-path=/var/run/metrics/tls"
+            {{- end }}
             {{- range .Values.args }}
             - {{ . | quote }}
             {{- end }}
             {{- if .Values.gatewayAPI.enabled }}
             - "--enable-gateway-api"
             {{- end }}
+          {{- if .Values.metrics.certSecretName }}
+          volumeMounts:
+            - name: metrics-certs
+              mountPath: /var/run/metrics/tls
+              readOnly: true
           {{- end }}
           ports:
             - name: metrics
@@ -65,6 +84,17 @@ spec:
         {{- if .Values.sidecars }}
           {{- toYaml .Values.sidecars | nindent 8 }}
         {{- end }}
+      {{- if .Values.metrics.certSecretName }}
+      volumes:
+        - name: metrics-certs
+          secret:
+            secretName: {{ .Values.metrics.certSecretName | quote }}
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
