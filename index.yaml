@@ -933,6 +933,33 @@ entries:
         - name: Upstream Project
           url: https://github.com/containeroo/cert-manager-webhook-bluecat
     apiVersion: v2
+    appVersion: v1.0.4
+    created: "2026-12-17T16:51:52.491765856Z"
+    description: cert-manager DNS01 webhook for BlueCat Address Manager REST v2
+    digest: 9cd8fbb86dcd322417fc08c7750998fced9e9546d5ab5a24cd6f6eb24a0ca3c2
+    home: https://github.com/containeroo/cert-manager-webhook-bluecat
+    keywords:
+    - cert-manager
+    - webhook
+    - bluecat
+    - dns
+    maintainers:
+    - email: rxbn@containeroo.ch
+      name: rxbn
+    - email: gi8@containeroo.ch
+      name: gi8
+    name: cert-manager-webhook-bluecat
+    type: application
+    urls:
+    - https://github.com/containeroo/helm-charts/releases/download/cert-manager-webhook-bluecat-1.0.4/cert-manager-webhook-bluecat-1.0.4.tgz
+    version: 1.0.4
+  - annotations:
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/containeroo/helm-charts
+        - name: Upstream Project
+          url: https://github.com/containeroo/cert-manager-webhook-bluecat
+    apiVersion: v2
     appVersion: v1.0.3
     created: "2026-10-24T13:01:30.268085849Z"
     description: cert-manager DNS01 webhook for BlueCat Address Manager REST v2
@@ -4476,4 +4503,4 @@ entries:
     urls:
     - https://github.com/containeroo/helm-charts/releases/download/terrascaler-0.0.1/terrascaler-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-15T07:26:04.453939799Z"
+generated: "2026-12-17T16:51:52.49207023Z"
